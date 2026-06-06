@@ -390,19 +390,15 @@ document.getElementById('empModal').addEventListener('click', function(e) {
       </div>
 
       <!-- Executive narrative + AI Assistant -->
-      <div class="card" style="display:flex;flex-direction:column;gap:0;">
+      <div class="card" style="display:flex;flex-direction:column;">
         <div class="card-title">Executive Summary <span class="badge">auto-generated</span></div>
-        <div id="narrativeBox" style="flex:1;margin-bottom:1.25rem;"></div>
-
-        <!-- AI Assistant -->
+        <div id="narrativeBox" style="margin-bottom:1.25rem;"></div>
         <div style="border-top:1px solid var(--border);padding-top:1.25rem;">
-          <div style="font-size:0.72rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:0.75rem;">
-            Ask the AI Assistant
-          </div>
-          <div id="chatMessages" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:0.6rem;margin-bottom:0.75rem;"></div>
+          <div style="font-size:0.72rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:0.75rem;">AI Assistant <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted);font-size:0.7rem;">· Powered by Gemini · Has full context of your HR data</span></div>
+          <div id="chatMessages" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:0.6rem;margin-bottom:0.75rem;"></div>
           <div style="display:flex;gap:8px;">
             <input id="chatInput" type="text"
-              placeholder="e.g. Why is Product the highest attrition risk?"
+              placeholder='e.g. Who are the highest attrition risk employees in Engineering?'
               style="flex:1;padding:7px 11px;border:1px solid var(--border);border-radius:2px;font-size:0.83rem;font-family:'Instrument Sans',sans-serif;outline:none;"
               onkeydown="if(event.key==='Enter')sendChat()">
             <button onclick="sendChat()" id="chatSendBtn"
@@ -410,7 +406,7 @@ document.getElementById('empModal').addEventListener('click', function(e) {
               Ask ↗
             </button>
           </div>
-          <div style="font-size:0.7rem;color:var(--muted);margin-top:5px;">Powered by Claude · Aware of your HR data &amp; selected outcome</div>
+          <div id="chatStatus" style="font-size:0.7rem;color:var(--muted);margin-top:5px;min-height:16px;"></div>
         </div>
       </div>
     </div>
@@ -1163,117 +1159,107 @@ document.getElementById('empModal').addEventListener('click', function(e) {
   if (e.target === this) closeModal();
 });
 
-// ── CLAUDE AI ASSISTANT ──────────────────────────────────────────────────────
+// ── GEMINI AI ASSISTANT ──────────────────────────────────────────────────────
 
-const CLAUDE_API_KEY = 'YOUR_API_KEY_HERE'; // Replace with your Anthropic API key
-
+const GEMINI_API_KEY = 'AQ.Ab8RN6KJnuC_OC_Ls-bu_SNZjet0e2a1LsIXQ8wAqs9GKXDZjg'; // Get free key at aistudio.google.com
+const hrRichContext = {"dept_summary": {"Design": {"count": 190, "avg_sat": 6.0, "avg_attrition": 3.1, "avg_salary": 118537, "avg_tenure": 8.2, "avg_overtime": 84.7, "performance_dist": {"Exceeds Expectations": 37, "Meets Expectations": 99, "Outstanding": 20, "Below Expectations": 16, "Needs Improvement": 18}, "work_arrangement": {"Onsite": 2.9, "Remote": 3.4, "Hybrid": 3.1}, "tenure_buckets": {"0-2": 18, "2-5": 36, "5-10": 67, "10+": 69}, "top_5_risk": [{"name": "Richard Scott", "title": "Creative Director", "attrition": 9.0, "sat": 4.4, "perf": "Outstanding", "tenure": 6.6}, {"name": "Mary Kumar", "title": "Senior Designer", "attrition": 8.7, "sat": 6.8, "perf": "Meets Expectations", "tenure": 7.7}, {"name": "Donna Kim", "title": "Senior Designer", "attrition": 8.7, "sat": 8.8, "perf": "Exceeds Expectations", "tenure": 5.8}, {"name": "Christopher Sanchez", "title": "UX Designer", "attrition": 8.5, "sat": 6.2, "perf": "Exceeds Expectations", "tenure": 0.5}, {"name": "Betty Shah", "title": "UI Designer", "attrition": 8.4, "sat": 2.6, "perf": "Meets Expectations", "tenure": 6.7}], "bottom_5_sat": [{"name": "Elizabeth Shah", "title": "Creative Director", "sat": 2.2, "attrition": 1.5, "perf": "Below Expectations"}, {"name": "Jeffrey Taylor", "title": "Senior Designer", "sat": 2.2, "attrition": 5.5, "perf": "Meets Expectations"}, {"name": "Thomas Thomas", "title": "UI Designer", "sat": 2.2, "attrition": 2.0, "perf": "Meets Expectations"}, {"name": "Steven Robinson", "title": "Creative Director", "sat": 2.2, "attrition": 3.5, "perf": "Meets Expectations"}, {"name": "Sandra Rivera", "title": "Creative Director", "sat": 2.2, "attrition": 5.2, "perf": "Exceeds Expectations"}]}, "Finance": {"count": 278, "avg_sat": 6.1, "avg_attrition": 3.1, "avg_salary": 96403, "avg_tenure": 8.3, "avg_overtime": 78.1, "performance_dist": {"Meets Expectations": 159, "Needs Improvement": 31, "Below Expectations": 15, "Outstanding": 25, "Exceeds Expectations": 48}, "work_arrangement": {"Onsite": 3.0, "Hybrid": 3.2, "Remote": 2.9}, "tenure_buckets": {"0-2": 28, "2-5": 55, "5-10": 84, "10+": 111}, "top_5_risk": [{"name": "Anthony Patel", "title": "Accountant", "attrition": 10.0, "sat": 2, "perf": "Meets Expectations", "tenure": 10.6}, {"name": "Ryan Miller", "title": "Controller", "attrition": 9.7, "sat": 4.4, "perf": "Meets Expectations", "tenure": 3.8}, {"name": "Anna Lee", "title": "Accountant", "attrition": 9.6, "sat": 3.2, "perf": "Exceeds Expectations", "tenure": 7.1}, {"name": "Nicole Jackson", "title": "Senior Financial Analyst", "attrition": 9.0, "sat": 3.6, "perf": "Meets Expectations", "tenure": 7.4}, {"name": "Richard Martinez", "title": "Senior Financial Analyst", "attrition": 8.7, "sat": 6.2, "perf": "Meets Expectations", "tenure": 0.6}], "bottom_5_sat": [{"name": "Anthony Patel", "title": "Accountant", "sat": 2, "attrition": 10.0, "perf": "Meets Expectations"}, {"name": "Robert Lewis", "title": "Controller", "sat": 2, "attrition": 1.8, "perf": "Needs Improvement"}, {"name": "Steven White", "title": "Payroll Specialist", "sat": 2, "attrition": 2.9, "perf": "Meets Expectations"}, {"name": "Lisa Sharma", "title": "Controller", "sat": 2, "attrition": 2.7, "perf": "Meets Expectations"}, {"name": "Joshua Sharma", "title": "Accounts Payable Specialist", "sat": 2.2, "attrition": 2.8, "perf": "Outstanding"}]}, "Data & Analytics": {"count": 374, "avg_sat": 6.1, "avg_attrition": 3.2, "avg_salary": 121722, "avg_tenure": 7.7, "avg_overtime": 82.6, "performance_dist": {"Meets Expectations": 183, "Needs Improvement": 32, "Outstanding": 48, "Exceeds Expectations": 80, "Below Expectations": 31}, "work_arrangement": {"Onsite": 3.0, "Hybrid": 3.3, "Remote": 3.2}, "tenure_buckets": {"0-2": 43, "2-5": 77, "5-10": 125, "10+": 129}, "top_5_risk": [{"name": "Amanda Walker", "title": "Senior Data Analyst", "attrition": 9.5, "sat": 5.8, "perf": "Meets Expectations", "tenure": 5.8}, {"name": "Andrew Scott", "title": "Senior Data Analyst", "attrition": 9.4, "sat": 6, "perf": "Needs Improvement", "tenure": 16.1}, {"name": "Samuel Gupta", "title": "Data Scientist", "attrition": 9.4, "sat": 6.6, "perf": "Meets Expectations", "tenure": 3.6}, {"name": "Patricia Allen", "title": "Business Intelligence Analyst", "attrition": 9.3, "sat": 4, "perf": "Outstanding", "tenure": 9.6}, {"name": "Anna Martinez", "title": "Senior Data Analyst", "attrition": 9.3, "sat": 5.4, "perf": "Exceeds Expectations", "tenure": 1.9}], "bottom_5_sat": [{"name": "Linda Torres", "title": "Analytics Engineer", "sat": 2, "attrition": 3.1, "perf": "Meets Expectations"}, {"name": "Debra Moore", "title": "Senior Data Analyst", "sat": 2, "attrition": 1.9, "perf": "Needs Improvement"}, {"name": "George Lopez", "title": "Business Intelligence Analyst", "sat": 2, "attrition": 3.9, "perf": "Meets Expectations"}, {"name": "Janet Carter", "title": "Data Analyst", "sat": 2, "attrition": 2.5, "perf": "Meets Expectations"}, {"name": "Jacob Lewis", "title": "Data Analyst", "sat": 2, "attrition": 3.0, "perf": "Exceeds Expectations"}]}, "Sales": {"count": 478, "avg_sat": 6.1, "avg_attrition": 3.2, "avg_salary": 88446, "avg_tenure": 8.5, "avg_overtime": 77.7, "performance_dist": {"Needs Improvement": 58, "Meets Expectations": 231, "Exceeds Expectations": 93, "Below Expectations": 48, "Outstanding": 48}, "work_arrangement": {"Onsite": 2.9, "Hybrid": 3.4, "Remote": 3.4}, "tenure_buckets": {"0-2": 39, "2-5": 89, "5-10": 150, "10+": 200}, "top_5_risk": [{"name": "Debra Garcia", "title": "VP of Sales", "attrition": 9.9, "sat": 2.6, "perf": "Exceeds Expectations", "tenure": 2.3}, {"name": "Richard Adams", "title": "Senior AE", "attrition": 9.9, "sat": 2.4, "perf": "Exceeds Expectations", "tenure": 9.4}, {"name": "Heather Gonzalez", "title": "Sales Manager", "attrition": 9.9, "sat": 3.2, "perf": "Meets Expectations", "tenure": 9.8}, {"name": "Linda Lee", "title": "Senior AE", "attrition": 9.4, "sat": 2.4, "perf": "Exceeds Expectations", "tenure": 5.2}, {"name": "Lisa Wright", "title": "Regional Sales Director", "attrition": 9.4, "sat": 5.4, "perf": "Meets Expectations", "tenure": 14.2}], "bottom_5_sat": [{"name": "Michelle Wang", "title": "Regional Sales Director", "sat": 2, "attrition": 2.7, "perf": "Exceeds Expectations"}, {"name": "Gregory Anderson", "title": "Senior AE", "sat": 2, "attrition": 3.6, "perf": "Exceeds Expectations"}, {"name": "Samuel Allen", "title": "Account Executive", "sat": 2, "attrition": 4.0, "perf": "Meets Expectations"}, {"name": "Kathleen Green", "title": "Enterprise AE", "sat": 2, "attrition": 2.9, "perf": "Meets Expectations"}, {"name": "Raymond Lopez", "title": "Sales Development Rep", "sat": 2, "attrition": 7.5, "perf": "Below Expectations"}]}, "Customer Success": {"count": 334, "avg_sat": 6.0, "avg_attrition": 3.1, "avg_salary": 81991, "avg_tenure": 8.5, "avg_overtime": 79.4, "performance_dist": {"Meets Expectations": 177, "Outstanding": 31, "Exceeds Expectations": 65, "Below Expectations": 24, "Needs Improvement": 37}, "work_arrangement": {"Hybrid": 3.2, "Onsite": 2.9, "Remote": 3.2}, "tenure_buckets": {"0-2": 32, "2-5": 63, "5-10": 90, "10+": 149}, "top_5_risk": [{"name": "Andrew Chen", "title": "Head of Customer Success", "attrition": 9.7, "sat": 2, "perf": "Meets Expectations", "tenure": 12.4}, {"name": "Laura Johnson", "title": "Head of Customer Success", "attrition": 9.5, "sat": 4.2, "perf": "Meets Expectations", "tenure": 11.1}, {"name": "Kathleen Lopez", "title": "Onboarding Specialist", "attrition": 9.4, "sat": 2.2, "perf": "Meets Expectations", "tenure": 12.2}, {"name": "Carol Kumar", "title": "Customer Support Specialist", "attrition": 9.3, "sat": 4, "perf": "Meets Expectations", "tenure": 2.7}, {"name": "Andrew Roberts", "title": "Onboarding Specialist", "attrition": 9.2, "sat": 7.2, "perf": "Meets Expectations", "tenure": 12.1}], "bottom_5_sat": [{"name": "Elizabeth Thomas", "title": "Customer Success Manager", "sat": 2, "attrition": 2.4, "perf": "Below Expectations"}, {"name": "Andrew Chen", "title": "Head of Customer Success", "sat": 2, "attrition": 9.7, "perf": "Meets Expectations"}, {"name": "Steven Gonzalez", "title": "Head of Customer Success", "sat": 2, "attrition": 6.5, "perf": "Needs Improvement"}, {"name": "Helen Gonzalez", "title": "Onboarding Specialist", "sat": 2, "attrition": 9.1, "perf": "Exceeds Expectations"}, {"name": "Susan White", "title": "Head of Customer Success", "sat": 2, "attrition": 5.0, "perf": "Exceeds Expectations"}]}, "Legal": {"count": 140, "avg_sat": 5.6, "avg_attrition": 3.3, "avg_salary": 115193, "avg_tenure": 8.7, "avg_overtime": 72.2, "performance_dist": {"Below Expectations": 15, "Meets Expectations": 70, "Exceeds Expectations": 22, "Outstanding": 20, "Needs Improvement": 13}, "work_arrangement": {"Remote": 3.5, "Onsite": 3.1, "Hybrid": 3.2}, "tenure_buckets": {"0-2": 12, "2-5": 25, "5-10": 41, "10+": 62}, "top_5_risk": [{"name": "Jacob Smith", "title": "Senior Counsel", "attrition": 8.5, "sat": 4.8, "perf": "Meets Expectations", "tenure": 3.6}, {"name": "Sandra Chen", "title": "Senior Counsel", "attrition": 8.5, "sat": 2.8, "perf": "Meets Expectations", "tenure": 15.6}, {"name": "Patricia Miller", "title": "Legal Counsel", "attrition": 8.0, "sat": 7.0, "perf": "Needs Improvement", "tenure": 6.4}, {"name": "Kathleen Carter", "title": "Paralegal", "attrition": 7.6, "sat": 7.4, "perf": "Exceeds Expectations", "tenure": 4.1}, {"name": "Maria Lewis", "title": "Senior Counsel", "attrition": 7.3, "sat": 4.6, "perf": "Meets Expectations", "tenure": 7.1}], "bottom_5_sat": [{"name": "Stephanie Hernandez", "title": "Paralegal", "sat": 2, "attrition": 1.6, "perf": "Needs Improvement"}, {"name": "William Green", "title": "Paralegal", "sat": 2, "attrition": 2.7, "perf": "Exceeds Expectations"}, {"name": "Betty Brown", "title": "Compliance Analyst", "sat": 2, "attrition": 2.1, "perf": "Meets Expectations"}, {"name": "Susan Baker", "title": "Senior Counsel", "sat": 2, "attrition": 3.2, "perf": "Below Expectations"}, {"name": "Edward Nguyen", "title": "Paralegal", "sat": 2.2, "attrition": 1.8, "perf": "Below Expectations"}]}, "Engineering": {"count": 535, "avg_sat": 5.9, "avg_attrition": 3.2, "avg_salary": 149101, "avg_tenure": 8.3, "avg_overtime": 84.1, "performance_dist": {"Meets Expectations": 270, "Outstanding": 55, "Below Expectations": 38, "Needs Improvement": 64, "Exceeds Expectations": 108}, "work_arrangement": {"Onsite": 3.3, "Hybrid": 3.3, "Remote": 3.1}, "tenure_buckets": {"0-2": 58, "2-5": 105, "5-10": 159, "10+": 213}, "top_5_risk": [{"name": "Ashley Thompson", "title": "Senior Software Engineer", "attrition": 10.0, "sat": 3.0, "perf": "Meets Expectations", "tenure": 4.6}, {"name": "Barbara Young", "title": "Senior Software Engineer", "attrition": 10.0, "sat": 2.2, "perf": "Meets Expectations", "tenure": 4}, {"name": "Ashley Anderson", "title": "Staff Engineer", "attrition": 10.0, "sat": 3.6, "perf": "Below Expectations", "tenure": 1.8}, {"name": "Edward Allen", "title": "QA Engineer", "attrition": 9.9, "sat": 2.8, "perf": "Needs Improvement", "tenure": 8.4}, {"name": "Helen Rivera", "title": "Software Engineer", "attrition": 9.7, "sat": 4.2, "perf": "Meets Expectations", "tenure": 1.4}], "bottom_5_sat": [{"name": "Steven Anderson", "title": "Principal Engineer", "sat": 2, "attrition": 7.4, "perf": "Meets Expectations"}, {"name": "Ryan Jackson", "title": "QA Engineer", "sat": 2, "attrition": 5.4, "perf": "Meets Expectations"}, {"name": "Emma Harris", "title": "Software Engineer", "sat": 2, "attrition": 2.8, "perf": "Meets Expectations"}, {"name": "Timothy Jones", "title": "Data Engineer", "sat": 2, "attrition": 2.8, "perf": "Exceeds Expectations"}, {"name": "Mark Hill", "title": "Data Engineer", "sat": 2, "attrition": 2.3, "perf": "Outstanding"}]}, "Marketing": {"count": 260, "avg_sat": 6.0, "avg_attrition": 3.3, "avg_salary": 99269, "avg_tenure": 8.5, "avg_overtime": 77.5, "performance_dist": {"Meets Expectations": 143, "Exceeds Expectations": 50, "Below Expectations": 24, "Needs Improvement": 23, "Outstanding": 20}, "work_arrangement": {"Onsite": 3.4, "Remote": 2.9, "Hybrid": 3.4}, "tenure_buckets": {"0-2": 24, "2-5": 64, "5-10": 54, "10+": 118}, "top_5_risk": [{"name": "Ronald Wang", "title": "SEO Analyst", "attrition": 10.0, "sat": 2.2, "perf": "Meets Expectations", "tenure": 11.2}, {"name": "Brandon Martinez", "title": "Content Strategist", "attrition": 10.0, "sat": 3.0, "perf": "Outstanding", "tenure": 1.0}, {"name": "Rebecca Kumar", "title": "Growth Manager", "attrition": 10.0, "sat": 2.6, "perf": "Meets Expectations", "tenure": 4.9}, {"name": "Mary Rodriguez", "title": "Marketing Manager", "attrition": 9.7, "sat": 2.8, "perf": "Below Expectations", "tenure": 6.6}, {"name": "Joshua Harris", "title": "Brand Manager", "attrition": 9.3, "sat": 5.6, "perf": "Exceeds Expectations", "tenure": 1.8}], "bottom_5_sat": [{"name": "Dorothy Mitchell", "title": "SEO Analyst", "sat": 2, "attrition": 5.7, "perf": "Outstanding"}, {"name": "John Baker", "title": "Brand Manager", "sat": 2, "attrition": 2.6, "perf": "Meets Expectations"}, {"name": "Carolyn Walker", "title": "Brand Manager", "sat": 2, "attrition": 6.8, "perf": "Below Expectations"}, {"name": "Carolyn Miller", "title": "VP of Marketing", "sat": 2, "attrition": 1.6, "perf": "Below Expectations"}, {"name": "Ronald Thompson", "title": "SEO Analyst", "sat": 2.2, "attrition": 1.8, "perf": "Meets Expectations"}]}, "HR": {"count": 222, "avg_sat": 6.2, "avg_attrition": 3.5, "avg_salary": 80167, "avg_tenure": 8.5, "avg_overtime": 86.7, "performance_dist": {"Meets Expectations": 102, "Exceeds Expectations": 54, "Outstanding": 21, "Below Expectations": 17, "Needs Improvement": 28}, "work_arrangement": {"Hybrid": 3.6, "Onsite": 3.0, "Remote": 3.7}, "tenure_buckets": {"0-2": 23, "2-5": 42, "5-10": 62, "10+": 95}, "top_5_risk": [{"name": "Heather Nelson", "title": "HR Generalist", "attrition": 10.0, "sat": 3.2, "perf": "Meets Expectations", "tenure": 9.2}, {"name": "Jacob Green", "title": "HR Business Partner", "attrition": 9.8, "sat": 3.0, "perf": "Needs Improvement", "tenure": 8.5}, {"name": "Stephen Rodriguez", "title": "Talent Acquisition Manager", "attrition": 9.7, "sat": 3.8, "perf": "Below Expectations", "tenure": 12.6}, {"name": "Kimberly Carter", "title": "Senior Recruiter", "attrition": 9.6, "sat": 5.8, "perf": "Below Expectations", "tenure": 11.5}, {"name": "James Martin", "title": "Benefits Specialist", "attrition": 9.4, "sat": 4, "perf": "Meets Expectations", "tenure": 11.3}], "bottom_5_sat": [{"name": "Anna Flores", "title": "Senior Recruiter", "sat": 2, "attrition": 4.6, "perf": "Meets Expectations"}, {"name": "Sarah Chen", "title": "HR Coordinator", "sat": 2, "attrition": 6.8, "perf": "Outstanding"}, {"name": "Elizabeth Rivera", "title": "HR Generalist", "sat": 2, "attrition": 3.3, "perf": "Meets Expectations"}, {"name": "Betty King", "title": "Recruiter", "sat": 2.2, "attrition": 1.7, "perf": "Exceeds Expectations"}, {"name": "Carolyn Lopez", "title": "Recruiter", "sat": 2.2, "attrition": 1.5, "perf": "Exceeds Expectations"}]}, "Security": {"count": 115, "avg_sat": 6.0, "avg_attrition": 3.2, "avg_salary": 135322, "avg_tenure": 8.5, "avg_overtime": 79.3, "performance_dist": {"Meets Expectations": 69, "Exceeds Expectations": 17, "Needs Improvement": 18, "Below Expectations": 7, "Outstanding": 4}, "work_arrangement": {"Onsite": 2.9, "Hybrid": 3.3, "Remote": 3.3}, "tenure_buckets": {"0-2": 9, "2-5": 17, "5-10": 47, "10+": 42}, "top_5_risk": [{"name": "Jessica Jackson", "title": "Penetration Tester", "attrition": 9.3, "sat": 5.2, "perf": "Exceeds Expectations", "tenure": 9.5}, {"name": "Nicholas Brown", "title": "CISO", "attrition": 9.3, "sat": 5.4, "perf": "Exceeds Expectations", "tenure": 9.8}, {"name": "Thomas Shah", "title": "Senior Security Engineer", "attrition": 8.8, "sat": 3.0, "perf": "Outstanding", "tenure": 13.1}, {"name": "Brian Smith", "title": "Senior Security Engineer", "attrition": 8.5, "sat": 9.6, "perf": "Meets Expectations", "tenure": 8.8}, {"name": "Amy Chen", "title": "Penetration Tester", "attrition": 8.5, "sat": 7.8, "perf": "Needs Improvement", "tenure": 12.2}], "bottom_5_sat": [{"name": "Brandon Lee", "title": "Senior Security Engineer", "sat": 2, "attrition": 6.2, "perf": "Meets Expectations"}, {"name": "Kevin Sanchez", "title": "Security Engineer", "sat": 2.2, "attrition": 6.4, "perf": "Below Expectations"}, {"name": "John Perez", "title": "Senior Security Engineer", "sat": 2.2, "attrition": 3.1, "perf": "Meets Expectations"}, {"name": "Emma Davis", "title": "Senior Security Engineer", "sat": 2.2, "attrition": 6.8, "perf": "Below Expectations"}, {"name": "Jason Sharma", "title": "Security Engineer", "sat": 2.2, "attrition": 1.5, "perf": "Meets Expectations"}]}, "Operations": {"count": 298, "avg_sat": 6.0, "avg_attrition": 3.3, "avg_salary": 97191, "avg_tenure": 8.2, "avg_overtime": 80.5, "performance_dist": {"Meets Expectations": 145, "Below Expectations": 26, "Outstanding": 28, "Exceeds Expectations": 62, "Needs Improvement": 37}, "work_arrangement": {"Hybrid": 3.2, "Onsite": 2.9, "Remote": 3.9}, "tenure_buckets": {"0-2": 16, "2-5": 78, "5-10": 97, "10+": 107}, "top_5_risk": [{"name": "Anthony Wang", "title": "Operations Manager", "attrition": 10.0, "sat": 3.0, "perf": "Meets Expectations", "tenure": 11.5}, {"name": "Jack Thomas", "title": "Operations Analyst", "attrition": 10.0, "sat": 3.4, "perf": "Meets Expectations", "tenure": 7.5}, {"name": "Christine Sanchez", "title": "Operations Manager", "attrition": 9.3, "sat": 4.4, "perf": "Meets Expectations", "tenure": 4.5}, {"name": "Frank Wright", "title": "Process Improvement Specialist", "attrition": 9.3, "sat": 4.2, "perf": "Meets Expectations", "tenure": 8.6}, {"name": "Brandon Jackson", "title": "Operations Analyst", "attrition": 9.2, "sat": 7.0, "perf": "Meets Expectations", "tenure": 4.7}], "bottom_5_sat": [{"name": "Helen Miller", "title": "Process Improvement Specialist", "sat": 2, "attrition": 1.8, "perf": "Below Expectations"}, {"name": "Jacob Lee", "title": "Operations Analyst", "sat": 2, "attrition": 1.9, "perf": "Meets Expectations"}, {"name": "Paul Walker", "title": "Operations Manager", "sat": 2, "attrition": 6.8, "perf": "Meets Expectations"}, {"name": "Gary Lopez", "title": "Business Analyst", "sat": 2.2, "attrition": 1.5, "perf": "Meets Expectations"}, {"name": "William Brown", "title": "Business Analyst", "sat": 2.2, "attrition": 2.5, "perf": "Outstanding"}]}, "Product": {"count": 276, "avg_sat": 5.8, "avg_attrition": 3.6, "avg_salary": 150417, "avg_tenure": 8.6, "avg_overtime": 84.0, "performance_dist": {"Outstanding": 33, "Exceeds Expectations": 68, "Meets Expectations": 126, "Needs Improvement": 28, "Below Expectations": 21}, "work_arrangement": {"Onsite": 3.5, "Remote": 3.6, "Hybrid": 3.6}, "tenure_buckets": {"0-2": 25, "2-5": 54, "5-10": 79, "10+": 118}, "top_5_risk": [{"name": "Gregory Moore", "title": "Director of Product", "attrition": 10.0, "sat": 2, "perf": "Needs Improvement", "tenure": 1.1}, {"name": "Kimberly Thompson", "title": "VP of Product", "attrition": 10.0, "sat": 2.4, "perf": "Meets Expectations", "tenure": 15.4}, {"name": "Jerry Shah", "title": "Associate PM", "attrition": 9.8, "sat": 4.6, "perf": "Meets Expectations", "tenure": 14.9}, {"name": "Carolyn Anderson", "title": "VP of Product", "attrition": 9.7, "sat": 5.2, "perf": "Exceeds Expectations", "tenure": 3.2}, {"name": "Lisa Thompson", "title": "Associate PM", "attrition": 9.6, "sat": 3.2, "perf": "Below Expectations", "tenure": 11.3}], "bottom_5_sat": [{"name": "Gregory Moore", "title": "Director of Product", "sat": 2, "attrition": 10.0, "perf": "Needs Improvement"}, {"name": "William Garcia", "title": "Senior Product Manager", "sat": 2.2, "attrition": 1.7, "perf": "Meets Expectations"}, {"name": "Christine Perez", "title": "Senior Product Manager", "sat": 2.2, "attrition": 5.1, "perf": "Meets Expectations"}, {"name": "Stephanie Gupta", "title": "Product Manager", "sat": 2.2, "attrition": 6.3, "perf": "Below Expectations"}, {"name": "Jack Roberts", "title": "Associate PM", "sat": 2.2, "attrition": 6.6, "perf": "Outstanding"}]}}, "top_10_highest_attrition_risk": [{"name": "Anthony Patel", "dept": "Finance", "title": "Accountant", "attrition": 10.0, "sat": 2, "perf": "Meets Expectations", "tenure": 10.6}, {"name": "Ashley Thompson", "dept": "Engineering", "title": "Senior Software Engineer", "attrition": 10.0, "sat": 3.0, "perf": "Meets Expectations", "tenure": 4.6}, {"name": "Barbara Young", "dept": "Engineering", "title": "Senior Software Engineer", "attrition": 10.0, "sat": 2.2, "perf": "Meets Expectations", "tenure": 4}, {"name": "Ashley Anderson", "dept": "Engineering", "title": "Staff Engineer", "attrition": 10.0, "sat": 3.6, "perf": "Below Expectations", "tenure": 1.8}, {"name": "Ronald Wang", "dept": "Marketing", "title": "SEO Analyst", "attrition": 10.0, "sat": 2.2, "perf": "Meets Expectations", "tenure": 11.2}, {"name": "Brandon Martinez", "dept": "Marketing", "title": "Content Strategist", "attrition": 10.0, "sat": 3.0, "perf": "Outstanding", "tenure": 1.0}, {"name": "Rebecca Kumar", "dept": "Marketing", "title": "Growth Manager", "attrition": 10.0, "sat": 2.6, "perf": "Meets Expectations", "tenure": 4.9}, {"name": "Heather Nelson", "dept": "HR", "title": "HR Generalist", "attrition": 10.0, "sat": 3.2, "perf": "Meets Expectations", "tenure": 9.2}, {"name": "Anthony Wang", "dept": "Operations", "title": "Operations Manager", "attrition": 10.0, "sat": 3.0, "perf": "Meets Expectations", "tenure": 11.5}, {"name": "Jack Thomas", "dept": "Operations", "title": "Operations Analyst", "attrition": 10.0, "sat": 3.4, "perf": "Meets Expectations", "tenure": 7.5}], "bottom_10_satisfaction": [{"name": "Anthony Patel", "dept": "Finance", "title": "Accountant", "sat": 2, "attrition": 10.0, "perf": "Meets Expectations"}, {"name": "Robert Lewis", "dept": "Finance", "title": "Controller", "sat": 2, "attrition": 1.8, "perf": "Needs Improvement"}, {"name": "Steven White", "dept": "Finance", "title": "Payroll Specialist", "sat": 2, "attrition": 2.9, "perf": "Meets Expectations"}, {"name": "Lisa Sharma", "dept": "Finance", "title": "Controller", "sat": 2, "attrition": 2.7, "perf": "Meets Expectations"}, {"name": "Linda Torres", "dept": "Data & Analytics", "title": "Analytics Engineer", "sat": 2, "attrition": 3.1, "perf": "Meets Expectations"}, {"name": "Debra Moore", "dept": "Data & Analytics", "title": "Senior Data Analyst", "sat": 2, "attrition": 1.9, "perf": "Needs Improvement"}, {"name": "George Lopez", "dept": "Data & Analytics", "title": "Business Intelligence Analyst", "sat": 2, "attrition": 3.9, "perf": "Meets Expectations"}, {"name": "Janet Carter", "dept": "Data & Analytics", "title": "Data Analyst", "sat": 2, "attrition": 2.5, "perf": "Meets Expectations"}, {"name": "Jacob Lewis", "dept": "Data & Analytics", "title": "Data Analyst", "sat": 2, "attrition": 3.0, "perf": "Exceeds Expectations"}, {"name": "Michelle Wang", "dept": "Sales", "title": "Regional Sales Director", "sat": 2, "attrition": 2.7, "perf": "Exceeds Expectations"}]};
 let chatHistory = [];
 
-function buildSystemPrompt() {
+function buildGeminiPrompt(userMsg) {
   const outcome = document.getElementById('outcomeSelect')
-    ? document.getElementById('outcomeSelect').value
-    : 'Satisfaction';
-
+    ? document.getElementById('outcomeSelect').value : 'Satisfaction';
   const corrs = allCorrelations[outcome] || {};
   const topFactors = Object.entries(corrs)
-    .sort((a,b) => Math.abs(b[1]) - Math.abs(a[1]))
-    .slice(0, 5)
-    .map(([k,v]) => `${k} (r=${v > 0 ? '+' : ''}${v})`)
+    .sort((a,b) => Math.abs(b[1])-Math.abs(a[1]))
+    .slice(0,5)
+    .map(([k,v]) => k + ' (r=' + (v>0?'+':'') + v + ')')
     .join(', ');
 
-  return `You are an HR analytics assistant embedded in a workforce intelligence dashboard.
-You have access to the following data about a company with 3,500 employees across 12 departments.
+  const ctx = JSON.stringify(hrRichContext, null, 0);
 
-KEY METRICS:
-- Total employees: 3,500 | Active: 3,363 | Turnover rate: 3.9%
-- Avg satisfaction: 6.0/10 | Avg attrition risk: 3.3/10 | Avg tenure: 8.4 yrs
-- High flight risk: 394 employees (11.3%)
+  return `You are an expert HR analytics assistant embedded in a workforce intelligence dashboard.
+You have deep, specific knowledge of this company's 3,500 employees across 12 departments.
 
-DEPARTMENT ATTRITION RISK (1-10): Product 3.6, HR 3.5, Engineering 3.3, Operations 3.3, Legal 3.3, Sales 3.3, Marketing 3.3, Customer Success 3.2, Security 3.2, Data & Analytics 3.3, Design 3.2, Finance 3.2
+FULL HR DATA CONTEXT:
+${ctx}
 
-DEPARTMENT SATISFACTION (1-10): HR 6.2, Finance 6.1, Data & Analytics 6.1, Sales 6.1, Design 6.0, Customer Success 6.0, Engineering 5.9, Marketing 6.0, Security 6.0, Operations 6.0, Product 5.8, Legal 5.6
-
-FLIGHT RISK: Low 2,129 (60.8%), Medium 977 (27.9%), High 394 (11.3%)
-
-PERFORMANCE: Outstanding 353, Exceeds 704, Meets 1,774, Needs Improvement 387, Below 282
+OVERALL SUMMARY:
+- Total: 3,500 employees | Active: 3,363 | Turnover: 3.9%
+- Avg satisfaction: 6.0/10 | Avg attrition risk: 3.3/10 | Avg tenure: 8.4 yrs  
+- Flight risk: Low 2,129 (60.8%), Medium 977 (27.9%), High 394 (11.3%)
 
 CURRENTLY SELECTED OUTCOME: ${outcome}
 TOP DRIVERS OF ${outcome.toUpperCase()}: ${topFactors}
 
-CORRELATION NOTE: Most factors have weak correlations (|r| < 0.05). Only Attrition Risk Score (r=-0.25 with Satisfaction) and Satisfaction (r=-0.25 with Attrition Risk) are statistically significant at p<0.05. Other correlations are present but not statistically significant.
+IMPORTANT: Most correlations are weak (|r|<0.05). Only Attrition Risk↔Satisfaction (r=±0.25) are statistically significant. Be honest about this.
 
-Answer questions concisely and insightfully. Focus on actionable HR recommendations. When correlations are weak or not significant, say so honestly. Keep responses under 150 words.`;
+You can name specific employees, departments, and job titles from the data above.
+Answer concisely and actionably. Keep responses under 200 words.
+Current question: ${userMsg}`;
 }
 
-function appendMessage(role, text) {
+function appendMsg(role, text) {
   const box = document.getElementById('chatMessages');
   const isUser = role === 'user';
   const div = document.createElement('div');
-  div.style.cssText = `
-    padding: 8px 12px;
-    border-radius: 2px;
-    font-size: 0.83rem;
-    line-height: 1.6;
-    max-width: 90%;
-    ${isUser
-      ? 'background:var(--navy);color:var(--white);align-self:flex-end;margin-left:auto;'
-      : 'background:var(--light);color:var(--text);border-left:2px solid var(--gold);'}
-  `;
+  div.style.cssText = 'padding:8px 12px;border-radius:2px;font-size:0.82rem;line-height:1.6;' +
+    (isUser
+      ? 'background:var(--navy);color:var(--white);align-self:flex-end;margin-left:20%;'
+      : 'background:var(--light);color:var(--text);border-left:2px solid var(--gold);margin-right:20%;');
   div.textContent = text;
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
 }
 
-function setLoading(loading) {
-  const btn = document.getElementById('chatSendBtn');
-  const input = document.getElementById('chatInput');
-  btn.disabled = loading;
-  input.disabled = loading;
-  btn.textContent = loading ? '...' : 'Ask ↗';
-  btn.style.opacity = loading ? '0.6' : '1';
+function setStatus(msg) {
+  const el = document.getElementById('chatStatus');
+  if (el) el.textContent = msg;
 }
 
 async function sendChat() {
   const input = document.getElementById('chatInput');
   const userMsg = input.value.trim();
   if (!userMsg) return;
-  if (CLAUDE_API_KEY === 'YOUR_API_KEY_HERE') {
-    appendMessage('assistant', '⚠️ Please add your Anthropic API key to the dashboard file. Find the line: const CLAUDE_API_KEY = \'YOUR_API_KEY_HERE\' and replace it with your key.');
+
+  if (GEMINI_API_KEY === 'AQ.Ab8RN6KJnuC_OC_Ls-bu_SNZjet0e2a1LsIXQ8wAqs9GKXDZjg') {
+    appendMsg('assistant', '⚠️ Add your free Gemini API key to the dashboard file. Get one at aistudio.google.com — it\'s free with a Google account.');
     return;
   }
 
   input.value = '';
-  appendMessage('user', userMsg);
-  chatHistory.push({ role: 'user', content: userMsg });
-  setLoading(true);
+  appendMsg('user', userMsg);
+  chatHistory.push({ role: 'user', parts: [{ text: userMsg }] });
+
+  const btn = document.getElementById('chatSendBtn');
+  btn.disabled = true;
+  btn.textContent = '...';
+  setStatus('Thinking...');
 
   try {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`;
+
+    const response = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': CLAUDE_API_KEY,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true'
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 300,
-        system: buildSystemPrompt(),
-        messages: chatHistory.slice(-6) // last 3 turns
+        contents: [{ role: 'user', parts: [{ text: buildGeminiPrompt(userMsg) }] }],
+        generationConfig: { maxOutputTokens: 400, temperature: 0.3 }
       })
     });
 
     const data = await response.json();
     if (data.error) throw new Error(data.error.message);
 
-    const reply = data.content[0].text;
-    chatHistory.push({ role: 'assistant', content: reply });
-    appendMessage('assistant', reply);
-  } catch (err) {
-    appendMessage('assistant', '⚠️ Error: ' + err.message);
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response received.';
+    chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+    appendMsg('assistant', reply);
+    setStatus('');
+  } catch(err) {
+    appendMsg('assistant', '⚠️ Error: ' + err.message);
+    setStatus('');
   } finally {
-    setLoading(false);
+    btn.disabled = false;
+    btn.textContent = 'Ask ↗';
     document.getElementById('chatInput').focus();
   }
 }
