@@ -1236,11 +1236,14 @@ async function sendChat() {
   setStatus('Thinking...');
 
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent`;
 
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${GEMINI_API_KEY}`
+      },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: buildGeminiPrompt(userMsg) }] }],
         generationConfig: { maxOutputTokens: 400, temperature: 0.3 }
